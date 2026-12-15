@@ -1,0 +1,26 @@
+[Unit]
+Description=Cam's Candle (Shiny app)
+After=network.target time-sync.target
+
+[Service]
+Type=simple
+User=candle
+Group=candle
+WorkingDirectory=/opt/cams-candle/current
+Environment=R_LIBS=/opt/cams-candle/current/lib
+Environment=HOME=/run/candle XDG_CACHE_HOME=/run/candle
+RuntimeDirectory=candle
+ExecStart=/usr/bin/Rscript --vanilla deploy/run.R
+# Only report "started" once Shiny answers, so the kiosk never opens too early.
+# R + Shiny can take 20-40 s to start on a Zero 2 W.
+ExecStartPost=/bin/sh -c 'until curl -fs -o /dev/null http://127.0.0.1:3838/; do sleep 1; done'
+TimeoutStartSec=180
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

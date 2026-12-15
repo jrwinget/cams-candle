@@ -8,36 +8,32 @@ on:
   pull_request:
   # Run manually via GitHub Actions website
   workflow_dispatch:
+  # Reused by the release workflow
+  workflow_call:
 permissions:
   contents: read
 jobs:
   main:
     name: Run linters and tests
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
-
-      - name: Setup system dependencies
-        run: |
-          packages=(
-            # List each package on a separate line.
-          )
-          sudo apt-get update
-          sudo apt-get install --yes "${packages[@]}"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup R
-        uses: r-lib/actions/setup-r@v2
+        uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           r-version: renv
 
       - name: Setup R dependencies
-        uses: r-lib/actions/setup-renv@v2
+        uses: r-lib/actions/setup-renv@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
 
       - name: Setup Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Lint R
         if: always()
@@ -64,6 +60,13 @@ jobs:
         shell: Rscript {0}
         run: rhino::build_sass()
 
+      - name: Upload built static assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-static
+          path: app/static
+          retention-days: 7
+
       - name: Run R unit tests
         if: always()
         shell: Rscript {0}
@@ -71,7 +74,7 @@ jobs:
 
       - name: Run Cypress end-to-end tests
         if: always()
-        uses: cypress-io/github-action@v6
+        uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601 # v7.4.11
         with:
           working-directory: .rhino # Created by earlier commands which use Node.js
           start: npm run run-app

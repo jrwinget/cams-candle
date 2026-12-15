@@ -1,0 +1,20 @@
+[Unit]
+Description=Cam's Candle kiosk display (WPE WebKit on DRM)
+After=candle-app.service systemd-user-sessions.service
+Requires=candle-app.service
+Conflicts=getty@tty1.service
+
+[Service]
+User=kiosk
+SupplementaryGroups=video render input
+PAMName=login
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+ExecStart=/usr/bin/cog --platform=drm http://127.0.0.1:3838/
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
