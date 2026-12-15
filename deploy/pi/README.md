@@ -86,11 +86,29 @@ checksum before switching.
 
 ## Optional: read-only root (protects the SD card from power cuts)
 
-`sudo raspi-config` → Performance → Overlay File System → enable. All writes
-then go to RAM and vanish on reboot, so `update.sh` refuses to run while the
-overlay is on. Disable the overlay, update, and enable it again. Without
-Wi-Fi at boot the clock can't sync. The app re-checks the date every hour,
-so it corrects itself once the time syncs.
+`install.sh` already prepares for this: logs are kept in RAM (capped at
+16 MB), and swap is zram-only. Pi OS's default zram+file swap fails on a
+read-only root, and without swap the Pi runs out of memory. Then:
+
+```sh
+sudo raspi-config nonint do_overlayfs 0   # overlay on + boot partition read-only
+sudo reboot
+```
+
+All writes now go to RAM and vanish on reboot. The `systemd-remount-fs`
+failure at boot is expected. `update.sh` refuses to run while the overlay is
+on (the daily timer just logs that). To install a new release:
+
+```sh
+sudo raspi-config nonint do_overlayfs 1 && sudo reboot   # overlay off
+sudo systemctl start cams-candle-update
+sudo raspi-config nonint do_overlayfs 0 && sudo reboot   # overlay on
+```
+
+For a one-off change to the real SD card while the overlay is on, remount the
+lower layer: `sudo mount -o remount,rw /media/root-ro`, edit files under
+`/media/root-ro/...`, then remount it `ro`. The clock syncs over Wi-Fi at
+every boot.
 
 ## Troubleshooting
 
