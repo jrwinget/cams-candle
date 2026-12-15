@@ -17,7 +17,10 @@ log() { echo "cams-candle-install: $*"; }
 
 log "installing packages"
 apt-get update
-apt-get install --yes --no-install-recommends r-base-core cog curl ca-certificates
+# libgles2 etc.: WebKit renders with OpenGL ES; without it the web process
+# crashes in a loop ("Couldn't open libGLESv2.so.2").
+apt-get install --yes --no-install-recommends r-base-core cog curl ca-certificates \
+  libgles2 libegl-mesa0 libgl1-mesa-dri libgbm1
 
 log "creating users"
 id candle &>/dev/null ||
