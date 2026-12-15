@@ -1,0 +1,126 @@
+name: Release
+# Builds the Raspberry Pi bundle: app code + built JS/CSS + an arm64 R package
+# library compiled against the same Debian/R the Pi runs. Tag `v*` to publish
+# a GitHub Release; run manually to just build (artifact only).
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  ASSET: cams-candle-arm64.tar.gz
+jobs:
+  test:
+    uses: ./.github/workflows/rhino-test.yml
+    permissions:
+      contents: read
+
+  build:
+    name: Build arm64 bundle
+    needs: test
+    # Native arm64 runner + Debian trixie (= Raspberry Pi OS base): same glibc
+    # and R 4.5 as the Pi, no QEMU emulation.
+    runs-on: ubuntu-24.04-arm
+    container: debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+    permissions:
+      contents: read
+    env:
+      # Self-contained library (no symlinks into renv's cache) built from
+      # source against Debian's R, never prebuilt binaries for another OS.
+      RENV_CONFIG_CACHE_ENABLED: 'FALSE'
+      RENV_CONFIG_PPM_ENABLED: 'FALSE'
+    steps:
+      - name: Install system dependencies
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends \
+            r-base-dev r-cran-renv ca-certificates curl git zstd
+
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use the tested static assets
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app-static
+          path: app/static
+
+      - name: Derive runtime lockfile
+        run: Rscript --vanilla deploy/prod-lock.R renv.prod.lock
+
+      - name: Cache R library
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: dist/lib
+          key: rlib-trixie-arm64-${{ hashFiles('renv.prod.lock') }}-v1
+
+      - name: Build R library
+        run: |
+          mkdir -p dist/lib
+          Rscript --vanilla -e 'renv::restore(lockfile = "renv.prod.lock", library = "dist/lib", prompt = FALSE)'
+
+      - name: Assemble bundle
+        run: |
+          mkdir -p dist/deploy
+          cp -r app dist/
+          cp deploy/run.R dist/deploy/
+          cp -r deploy/pi dist/deploy/
+          echo "${GITHUB_REF_NAME}-$(echo "$GITHUB_SHA" | cut -c1-7)" > dist/VERSION
+          cat dist/VERSION
+
+      - name: Smoke test
+        working-directory: dist
+        run: |
+          R_LIBS="$PWD/lib" Rscript --vanilla deploy/run.R > ../app.log 2>&1 &
+          pid=$!
+          for i in $(seq 90); do
+            curl -fs http://127.0.0.1:3838/ -o page.html && break
+            sleep 1
+          done
+          cat ../app.log
+          grep -q "Cam's Candle" page.html
+          for f in js/app.min.js css/app.min.css favicon.ico; do
+            curl -fsS -o /dev/null "http://127.0.0.1:3838/static/$f"
+          done
+          rm page.html
+          kill "$pid"
+
+      - name: Package
+        run: |
+          tar --owner=0 --group=0 --numeric-owner -czf "$ASSET" -C dist .
+          sha256sum "$ASSET" > "$ASSET.sha256"
+          cat "$ASSET.sha256"
+          du -h "$ASSET"
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundle
+          path: cams-candle-arm64.tar.gz*
+          retention-days: 14
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundle
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$ASSET" "$ASSET.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
