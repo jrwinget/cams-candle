@@ -5,4 +5,5 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/opt/cams-candle/current/deploy/pi/update.sh
+# Run via bash so a lost execute bit (e.g. synced from Windows) cannot break it.
+ExecStart=/bin/bash /opt/cams-candle/current/deploy/pi/update.sh
