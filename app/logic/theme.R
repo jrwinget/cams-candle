@@ -1,13 +1,9 @@
 box::use(
-  bslib[bs_add_rules, bs_theme],
-  sass[sass_file],
+  bslib[bs_theme],
 )
 
-
+#' Plain Bootstrap 5, which bslib ships precompiled: no Sass is compiled at
+#' runtime (important on the Pi). The app's colors are set as Bootstrap CSS
+#' variables in `app/styles/main.scss`, which Rhino builds into `app.min.css`.
 #' @export
-cam_theme <- bs_theme(
-  bg = "#8c8c8c",
-  fg = "#f8f9fa",
-  primary = "#ffa500"
-) |>
-  bs_add_rules(sass_file("app/styles/main.scss"))
+cam_theme <- bs_theme(version = 5)
