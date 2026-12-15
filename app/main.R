@@ -4,7 +4,7 @@ box::use(
 )
 
 box::use(
-  app/logic/candle[candle_dimensions, fraction_remaining],
+  app/logic/candle[candle_dimensions, candle_year, fraction_remaining],
   app/logic/theme[cam_theme],
 )
 
@@ -16,48 +16,38 @@ ui <- function(id) {
     theme = cam_theme,
     title = "Cam's Candle",
     div(
-      class = "
-        d-flex
-        flex-column
-        align-items-center
-        justify-content-center
-        memorial-container
-      ",
+      class = "d-flex flex-column align-items-center justify-content-center
+        memorial-container",
       div(
         id = "candle-container",
-        class = "
-          d-flex
-          flex-column
-          align-items-center
-          memorial-candle-container
-        ",
-        div(
-          id = "flame",
-          class = "memorial-flame",
-          div(
-            class = "flame-inner"
-          )
-        ),
+        class = "memorial-candle-container",
+        # The wick and flame live inside the wax column, so they always sit on
+        # top of it as it burns down; only the column's height changes.
         div(
           id = "candle",
           class = "memorial-candle",
+          div(id = "wick", class = "memorial-wick"),
           div(
-            id = "wick",
-            class = "memorial-wick"
+            id = "flame",
+            class = "memorial-flame",
+            div(class = "flame-inner")
           )
         ),
+        # Brass chamberstick: socket cup, dish and ring handle.
         div(
-          class = "memorial-base-container",
-          div(
-            id = "candle-base",
-            class = "memorial-candle-base",
-            actionButton(
-              ns("relight"),
-              "",
-              class = "relight-btn"
-            )
-          )
+          id = "candle-base",
+          class = "memorial-holder",
+          div(class = "holder-handle"),
+          div(class = "holder-dish"),
+          div(class = "holder-socket"),
+          actionButton(ns("relight"), "", class = "relight-btn")
         )
+      ),
+      div(
+        class = "memorial-inscription",
+        div(class = "inscription-name", "Cam"),
+        div(class = "inscription-line", "always our girl"),
+        div(id = "candle-year", class = "inscription-year")
       )
     )
   )
@@ -70,8 +60,10 @@ server <- function(id) {
       # A kiosk keeps one session open for months, so recompute hourly. This
       # also corrects the candle once the clock syncs after an offline boot.
       invalidateLater(60 * 60 * 1000)
-      dims <- candle_dimensions(fraction_remaining(Sys.Date()))
-      session$sendCustomMessage("updateCandle", dims)
+      today <- Sys.Date()
+      message <- candle_dimensions(fraction_remaining(today))
+      message$year <- candle_year(today)
+      session$sendCustomMessage("updateCandle", message)
     })
   })
 }
