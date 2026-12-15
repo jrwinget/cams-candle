@@ -1,0 +1,19 @@
+# Normalize all text files to LF in the repo and in working trees (incl. Windows peers)
+* text=auto eol=lf
+
+# Binary assets
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary
+
+# Generated files: hide from diffs and language stats
+app/static/js/app.min.js -diff linguist-generated
+app/static/css/app.min.css -diff linguist-generated
+renv.lock linguist-generated
