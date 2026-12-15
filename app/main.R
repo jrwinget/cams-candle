@@ -4,7 +4,7 @@ box::use(
 )
 
 box::use(
-  app/logic/candle[candle_dimensions, candle_year, fraction_remaining],
+  app/logic/candle[candle_dimensions, fraction_remaining],
   app/logic/theme[cam_theme],
 )
 
@@ -39,6 +39,7 @@ ui <- function(id) {
           class = "memorial-holder",
           div(class = "holder-handle"),
           div(class = "holder-dish"),
+          div(class = "holder-rim"),
           div(class = "holder-socket"),
           actionButton(ns("relight"), "", class = "relight-btn")
         )
@@ -47,7 +48,7 @@ ui <- function(id) {
         class = "memorial-inscription",
         div(class = "inscription-name", "Cam"),
         div(class = "inscription-line", "always our girl"),
-        div(id = "candle-year", class = "inscription-year")
+        div(class = "inscription-year", "2024")
       )
     )
   )
@@ -60,10 +61,8 @@ server <- function(id) {
       # A kiosk keeps one session open for months, so recompute hourly. This
       # also corrects the candle once the clock syncs after an offline boot.
       invalidateLater(60 * 60 * 1000)
-      today <- Sys.Date()
-      message <- candle_dimensions(fraction_remaining(today))
-      message$year <- candle_year(today)
-      session$sendCustomMessage("updateCandle", message)
+      dims <- candle_dimensions(fraction_remaining(Sys.Date()))
+      session$sendCustomMessage("updateCandle", dims)
     })
   })
 }

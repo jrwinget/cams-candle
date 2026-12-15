@@ -14,13 +14,6 @@ next_anniversary <- function(today = Sys.Date()) {
   if (today > this_year) anniversary_in(year(today) + 1) else this_year
 }
 
-#' The year this candle burns for: relit each Dec 31, it carries the year
-#' until the next anniversary.
-#' @export
-candle_year <- function(today = Sys.Date()) {
-  year(next_anniversary(today))
-}
-
 #' Fraction of the candle left, from 1 (the day after the anniversary, freshly
 #' relit) down to 0 (on the anniversary itself).
 #' @export
