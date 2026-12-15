@@ -33,9 +33,22 @@ camera_auto_detect=0
 ```
 consoleblank=0 vt.global_cursor_default=0
 ```
-If the display needs a forced mode or rotation, also append it there, for
-example `video=HDMI-A-1:1024x600@60D,rotate=90`. Under KMS, the legacy
-`hdmi_*` settings are ignored.
+If the display needs a forced mode, also append it there, for example
+`video=HDMI-A-1:1024x600@60D`. Under KMS, the legacy `hdmi_*` settings are
+ignored.
+
+### Rotation and zoom
+
+The kiosk rotates and zooms the page itself. The defaults are portrait
+(`CANDLE_ROTATION=1`, i.e. 90° counter-clockwise) and 2× zoom, tuned for a
+1024×600 panel mounted upright. To change them:
+```sh
+sudo systemctl edit candle-kiosk
+# [Service]
+# Environment=CANDLE_ROTATION=3 CANDLE_SCALE=1.5
+```
+Rotation uses 90° counter-clockwise steps: `0` is landscape, `1` and `3` are
+the two portrait orientations, and `2` is upside down.
 
 ## 3. Install
 
@@ -45,7 +58,8 @@ less install.sh
 sudo bash install.sh
 ```
 This does the following:
-- Installs `r-base-core` and `cog`.
+- Installs `r-base-core`, `cog` and the OpenGL ES libraries WebKit renders
+  with.
 - Creates the `candle` (app) and `kiosk` (display) users.
 - Pulls the latest release into `/opt/cams-candle/releases/<version>` and
   points `/opt/cams-candle/current` at it.

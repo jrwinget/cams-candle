@@ -12,7 +12,14 @@ TTYPath=/dev/tty1
 StandardInput=tty
 StandardOutput=journal
 StandardError=journal
-ExecStart=/usr/bin/cog --platform=drm http://127.0.0.1:3838/
+# Background matches the app (no white flash while loading). If the web process
+# dies, exit so systemd restarts cog cleanly instead of showing an error page.
+# Screen rotation in 90-degree counter-clockwise steps (0-3; 1 or 3 = portrait)
+# and page zoom. Override without editing this file: sudo systemctl edit candle-kiosk
+#   [Service]
+#   Environment=CANDLE_ROTATION=3 CANDLE_SCALE=1.5
+Environment=CANDLE_ROTATION=1 CANDLE_SCALE=2
+ExecStart=/usr/bin/cog --platform=drm --platform-params=renderer=gles,rotation=${CANDLE_ROTATION} --scale=${CANDLE_SCALE} --bg-color=#8c8c8cff --webprocess-failure=exit http://127.0.0.1:3838/
 Restart=always
 RestartSec=2
 
