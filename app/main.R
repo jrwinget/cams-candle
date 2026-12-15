@@ -1,11 +1,10 @@
 box::use(
   bslib[page_fluid],
-  glue[glue],
-  lubridate[leap_year, year, ymd],
-  shiny[actionButton, div, moduleServer, NS, observe, reactive],
+  shiny[actionButton, div, invalidateLater, moduleServer, NS, observe],
 )
 
 box::use(
+  app/logic/candle[candle_dimensions, fraction_remaining],
   app/logic/theme[cam_theme],
 )
 
@@ -67,50 +66,12 @@ ui <- function(id) {
 #' @export
 server <- function(id) {
   moduleServer(id, function(input, output, session) {
-    next_anniversary <- reactive({
-      curr_date <- Sys.Date()
-      curr_year <- year(curr_date)
-      anniversary_this_year <- ymd(glue("{curr_year}-12-30"))
-
-      if (curr_date > anniversary_this_year) {
-        return(ymd(glue("{curr_year + 1}-12-30")))
-      } else {
-        return(anniversary_this_year)
-      }
-    })
-
     observe({
-      curr_date <- Sys.Date()
-      days_in_year <- if (leap_year(year(curr_date))) 366 else 365
-      start_date <- ymd("2024-12-30")
-      end_date <- next_anniversary()
-
-      if (
-        as.numeric(
-          difftime(end_date, curr_date, units = "days")
-        ) >= days_in_year - 1
-      ) {
-        percent_remaining <- 1
-      } else {
-        total_days <- as.numeric(
-          difftime(end_date, start_date, units = "days")
-        )
-
-        days_remaining <- as.numeric(
-          difftime(end_date, curr_date, units = "days")
-        )
-
-        percent_remaining <- max(0, days_remaining / total_days)
-      }
-
-      candle_height <- 350 * percent_remaining
-      flame_position <- 350 - candle_height
-
-      session$sendCustomMessage("updateCandle", list(
-        candle_height = candle_height,
-        flame_position = flame_position - 50,
-        wick_height = 15
-      ))
+      # A kiosk keeps one session open for months, so recompute hourly. This
+      # also corrects the candle once the clock syncs after an offline boot.
+      invalidateLater(60 * 60 * 1000)
+      dims <- candle_dimensions(fraction_remaining(Sys.Date()))
+      session$sendCustomMessage("updateCandle", dims)
     })
   })
 }
