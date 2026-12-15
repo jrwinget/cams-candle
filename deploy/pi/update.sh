@@ -17,8 +17,9 @@ log() { echo "cams-candle-update: $*"; }
 
 [[ $EUID -eq 0 ]] || { log "must run as root"; exit 1; }
 
-# Same check raspi-config uses for its read-only overlay mode.
-if grep -qw "boot=overlay" /proc/cmdline; then
+# raspi-config's read-only overlay: newer releases use overlayroot=tmpfs,
+# older ones boot=overlay. Writes would land in RAM and vanish on reboot.
+if grep -qwE "overlayroot=tmpfs|boot=overlay" /proc/cmdline; then
   log "root filesystem is a read-only overlay; changes would be lost on reboot."
   log "disable the overlay (raspi-config > Performance > Overlay File System) to update."
   exit 0

@@ -22,6 +22,16 @@ apt-get update
 apt-get install --yes --no-install-recommends r-base-core cog curl ca-certificates \
   libgles2 libegl-mesa0 libgl1-mesa-dri libgbm1
 
+log "preparing for an optional read-only (overlay) root"
+# Logs in RAM with a cap: on an overlay root every write lands in RAM anyway.
+mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nStorage=volatile\nRuntimeMaxUse=16M\n' \
+  > /etc/systemd/journald.conf.d/candle.conf
+# Pi OS defaults to zram+file swap; the file can't work on an overlay root and
+# takes zram down with it, leaving no swap (R + WebKit then exhaust 512 MB).
+mkdir -p /etc/rpi/swap.conf.d
+printf '[Main]\nMechanism=zram\n' > /etc/rpi/swap.conf.d/50-candle.conf
+
 log "creating users"
 id candle &>/dev/null ||
   useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin candle
