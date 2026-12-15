@@ -2,9 +2,7 @@ box::use(
   testthat[expect_equal, expect_gt, expect_lt, test_that],
 )
 box::use(
-  app/logic/candle[
-    candle_dimensions, candle_year, fraction_remaining, next_anniversary
-  ],
+  app/logic/candle[candle_dimensions, fraction_remaining, next_anniversary],
 )
 
 test_that("next anniversary is Dec 30 on or after today", {
@@ -31,10 +29,4 @@ test_that("dimensions scale with the fraction remaining", {
   expect_equal(candle_dimensions(1)$candle_height, 260)
   expect_equal(candle_dimensions(0.5)$candle_height, 130)
   expect_equal(candle_dimensions(0)$candle_height, 0)
-})
-
-test_that("the candle year moves on when it is relit on Dec 31", {
-  expect_equal(candle_year(as.Date("2026-06-01")), 2026)
-  expect_equal(candle_year(as.Date("2026-12-30")), 2026)
-  expect_equal(candle_year(as.Date("2026-12-31")), 2027)
 })

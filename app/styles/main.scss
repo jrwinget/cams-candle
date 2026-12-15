@@ -146,7 +146,7 @@ $min-stub: 6px;
   position: absolute;
   bottom: 30px;
   left: 50%;
-  z-index: 1;
+  z-index: 2;
   width: 64px;
   height: calc(var(--wax, 0px) + #{$socket-depth + $min-stub});
   transform: translateX(-50%);
@@ -307,10 +307,11 @@ $min-stub: 6px;
 // ---- Brass chamberstick ----
 
 .memorial-holder {
+  // No z-index here: its parts layer individually around the wax
+  // (rim behind it, socket front in front of it).
   position: absolute;
   bottom: 0;
   left: 0;
-  z-index: 3;
   width: 100%;
   height: 64px;
   cursor: pointer;
@@ -359,11 +360,43 @@ $min-stub: 6px;
   }
 }
 
-// Socket cup the candle stands in
+// Back of the socket's lip and its dark opening, behind the wax
+.holder-rim {
+  position: absolute;
+  bottom: 47px;
+  left: 50%;
+  z-index: 1;
+  width: 92px;
+  height: 10px;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(
+      to right,
+      $brass,
+      $brass-shine 40%,
+      $brass-light 60%,
+      $brass
+    );
+  border-radius: 50%;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 8px;
+    right: 8px;
+    bottom: 2px;
+    background: radial-gradient(ellipse at center, #2e1f08, $brass-dark);
+    border-radius: 50%;
+  }
+}
+
+// Socket cup the candle stands in (in front of the wax)
 .holder-socket {
   position: absolute;
   bottom: 16px;
   left: 50%;
+  z-index: 3;
   width: 84px;
   height: 36px;
   transform: translateX(-50%);
@@ -380,8 +413,9 @@ $min-stub: 6px;
   border-radius: 4px 4px 10px 10px / 4px 4px 8px 8px;
   box-shadow: 0 3px 4px rgb(0 0 0 / 25%);
 
-  // Rolled lip at the top of the socket
+  // Front half of the rolled lip; the back half is .holder-rim
   &::before {
+    clip-path: inset(50% 0 0);
     content: "";
     position: absolute;
     top: -5px;
@@ -404,6 +438,7 @@ $min-stub: 6px;
 .relight-btn {
   position: absolute;
   inset: 0;
+  z-index: 4;
   width: 100%;
   height: 100%;
   background: none;
