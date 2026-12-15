@@ -4,3 +4,10 @@
 .Ruserdata
 .Renviron
 .DS_Store
+
+# Node tooling and build output
+node_modules/
+dist/
+renv.prod.lock
+*.tar.gz
+*.tar.gz.sha256
