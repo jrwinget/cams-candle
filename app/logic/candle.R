@@ -32,6 +32,6 @@ fraction_remaining <- function(today = Sys.Date()) {
 #' Pixel dimensions sent to the browser for a given fraction remaining. The
 #' wick and flame are positioned by CSS on top of the wax column.
 #' @export
-candle_dimensions <- function(fraction, max_height = 260) {
+candle_dimensions <- function(fraction, max_height = 180) {
   list(candle_height = max_height * fraction)
 }

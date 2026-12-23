@@ -95,20 +95,45 @@ $brass-shine: #f7e3a6;
 $socket-depth: 22px;
 $min-stub: 6px;
 
-.memorial-container {
-  min-height: 100vh;
+// ---- Frame-safe area ----
+// The screen sits behind a picture mat that hides its edges unevenly, so the
+// layout centres on the mat's window, not on the screen. Insets are in CSS px
+// of the 300x512 portrait viewport (1024x600 panel at 2x zoom), measured from
+// a photo of the framed screen. Set them all to 0 for an unframed screen.
+:root {
+  --frame-top: 52px;
+  --frame-right: 23px;
+  --frame-bottom: 56px;
+  --frame-left: 6px;
+
+  // Nudge for the candle alone, relative to the window's centre line. 0 puts
+  // the wick on it, with the ring handle hanging off to the right; -9px
+  // centres the whole holder, handle included, which reads as centred.
+  --candle-shift-x: -9px;
 }
 
+.memorial-container {
+  position: fixed;
+  top: var(--frame-top);
+  right: var(--frame-right);
+  bottom: var(--frame-bottom);
+  left: var(--frame-left);
+}
+
+// Tall enough for a full candle's flame: wax column bottom (30) + full wax
+// (candle_dimensions max_height, 180) + socket depth and stub (28) + flame
+// and its gap (67).
 .memorial-candle-container {
   position: relative;
+  left: var(--candle-shift-x);
   width: 220px;
-  height: 385px;
+  height: 305px;
 }
 
 // ---- Inscription ----
 
 .memorial-inscription {
-  margin-top: 8px;
+  margin-top: 4px;
   color: #fbf3df;
   text-align: center;
   text-shadow: 0 1px 6px rgb(120 70 10 / 45%);
@@ -128,14 +153,16 @@ $min-stub: 6px;
   font-size: 17px;
   font-style: italic;
   font-weight: 500;
+  line-height: 1.2;
   letter-spacing: 0.02em;
 }
 
 .inscription-year {
-  margin-top: 4px;
+  margin-top: 2px;
   font-family: "Cormorant Garamond", serif;
   font-size: 12px;
   font-style: italic;
+  line-height: 1.2;
   letter-spacing: 0.3em;
   opacity: 0.8;
 }

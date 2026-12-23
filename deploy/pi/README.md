@@ -50,6 +50,15 @@ sudo systemctl edit candle-kiosk
 Rotation uses 90° counter-clockwise steps: `0` is landscape, `1` and `3` are
 the two portrait orientations, and `2` is upside down.
 
+### Picture frame and mat
+
+The layout centres on the mat's window, not the whole screen. The insets
+`--frame-top/right/bottom/left` at the top of `app/styles/main.scss` say how
+much of each screen edge the mat hides, in CSS px of the 300×512 portrait
+page (2× zoom). `--candle-shift-x` moves the candle sideways within the
+window. After reframing, measure the new edges, set these values and cut a
+release. For an unframed screen, set all four insets to `0`.
+
 ## 3. Install
 
 ```sh

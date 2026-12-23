@@ -26,7 +26,7 @@ test_that("candle burns down over the year, every year", {
 })
 
 test_that("dimensions scale with the fraction remaining", {
-  expect_equal(candle_dimensions(1)$candle_height, 260)
-  expect_equal(candle_dimensions(0.5)$candle_height, 130)
+  expect_equal(candle_dimensions(1)$candle_height, 180)
+  expect_equal(candle_dimensions(0.5)$candle_height, 90)
   expect_equal(candle_dimensions(0)$candle_height, 0)
 })
