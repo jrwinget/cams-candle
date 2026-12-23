@@ -123,6 +123,12 @@ every boot.
 
 - **Black screen:** run `journalctl -u candle-kiosk`. If cog picks the wrong
   DRM device, check `cog --help-platform-options` for the device option.
+- **Old look after an update:** the kiosk keeps its HTTP cache in RAM
+  (`/run/candle-kiosk`), so restarting it (`sudo systemctl restart
+  candle-kiosk`) always loads the current release. Releases before v1.0.4
+  cached on disk instead: delete
+  `/var/lib/candle-kiosk/.cache/wpe/WebKitCache`, including its copy under
+  `/media/root-ro` when the overlay is on.
 - **Fallback browser:** use `cage` with Chromium if cog misbehaves. Install
   them with `sudo apt install cage chromium`. Then set
   `ExecStart=/usr/bin/cage -- chromium --kiosk --ozone-platform=wayland http://127.0.0.1:3838/`

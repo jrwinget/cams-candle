@@ -19,6 +19,11 @@ StandardError=journal
 #   [Service]
 #   Environment=CANDLE_ROTATION=3 CANDLE_SCALE=1.5
 Environment=CANDLE_ROTATION=1 CANDLE_SCALE=2
+# Keep WebKit's HTTP cache in RAM, emptied on every start. On disk it outlived
+# releases: the CSS URL never changes, so an old stylesheet kept being served
+# from cache, and under the read-only overlay it came back on every boot.
+RuntimeDirectory=candle-kiosk
+Environment=XDG_CACHE_HOME=/run/candle-kiosk
 ExecStart=/usr/bin/cog --platform=drm --platform-params=renderer=gles,rotation=${CANDLE_ROTATION} --scale=${CANDLE_SCALE} --bg-color=#8c8c8cff --webprocess-failure=exit http://127.0.0.1:3838/
 Restart=always
 RestartSec=2
